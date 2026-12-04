@@ -5,6 +5,7 @@ import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.Service;
+import android.content.Context;
 import android.content.Intent;
 import android.net.ConnectivityManager;
 import android.net.LinkAddress;
@@ -27,6 +28,7 @@ import java.util.concurrent.Executors;
 
 public final class ProxyService extends Service {
     static final String START = "app.telegramws.proxy.START";
+    static final String START_ON_BOOT = "app.telegramws.proxy.START_ON_BOOT";
     static final String STOP = "app.telegramws.proxy.STOP";
     static final String CHANNEL = "proxy";
     private static final int NOTIFICATION = 1;
@@ -98,6 +100,10 @@ public final class ProxyService extends Service {
         }
     };
 
+    static void start(Context context, String action) {
+        context.startForegroundService(new Intent(context, ProxyService.class).setAction(action));
+    }
+
     @Override
     public void onCreate() {
         super.onCreate();
@@ -122,6 +128,8 @@ public final class ProxyService extends Service {
         ProxyStatus.traffic().setRestored(restored);
         if (restored) {
             ProxyStatus.log("Android восстановил фоновый сервис");
+        } else if (START_ON_BOOT.equals(intent.getAction())) {
+            ProxyStatus.log("Автозапуск после перезагрузки");
         }
         startForeground(NOTIFICATION, notification(getString(R.string.notification_starting), ""));
         ConnectivityManager connectivity = getSystemService(ConnectivityManager.class);

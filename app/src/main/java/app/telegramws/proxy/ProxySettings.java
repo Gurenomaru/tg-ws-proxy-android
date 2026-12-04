@@ -44,6 +44,14 @@ final class ProxySettings {
         return values.getBoolean("communityAuto", true);
     }
 
+    boolean startOnBoot() {
+        return values.getBoolean("startOnBoot", false);
+    }
+
+    void setStartOnBoot(boolean enabled) {
+        values.edit().putBoolean("startOnBoot", enabled).apply();
+    }
+
     int port() {
         return values.getInt("port", 1443);
     }

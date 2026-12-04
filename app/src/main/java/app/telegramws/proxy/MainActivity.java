@@ -101,7 +101,14 @@ public final class MainActivity extends Activity {
         toggle = button("Запустить прокси", true, v -> toggle());
         add(card, toggle, 0);
         background = button("Работа в фоне", false, v -> offerBackground());
-        add(page, background, 18);
+        add(page, background, 3);
+        CheckBox autostart = check(page, "Автозапуск после перезагрузки", settings.startOnBoot());
+        autostart.setOnCheckedChangeListener((button, checked) -> {
+            settings.setStartOnBoot(checked);
+            if (checked) {
+                requestProxyNotifications();
+            }
+        });
 
         add(page, sectionTitle("Подключение"), 3);
         add(page, text("Откройте настройки прокси в Telegram и подтвердите подключение.", 14, MUTED), 10);
@@ -431,7 +438,12 @@ public final class MainActivity extends Activity {
     }
 
     private void startProxy() {
-        startForegroundService(new Intent(this, ProxyService.class).setAction(ProxyService.START));
+        ProxyService.start(this, ProxyService.START);
+        requestProxyNotifications();
+        updateAfterToggle();
+    }
+
+    private void requestProxyNotifications() {
         if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
             != PackageManager.PERMISSION_GRANTED
             && !getPreferences(MODE_PRIVATE).getBoolean("notificationsAsked", false)) {
@@ -439,7 +451,6 @@ public final class MainActivity extends Activity {
             requestingNotifications = true;
             requestPermissions(new String[] {Manifest.permission.POST_NOTIFICATIONS}, NOTIFICATION_PERMISSION);
         }
-        updateAfterToggle();
     }
 
     @Override
